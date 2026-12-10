@@ -4,13 +4,13 @@ services:
       context: .
       dockerfile: Dockerfile
       target: nginx
-    image: phqscan-nginx:test
-    container_name: phqscan-test-nginx
+    image: "${IMAGE_PREFIX:-phqscan}-nginx:${DEPLOY_TAG:-test}"
+    container_name: "${STACK_NAME:-phqscan-test}-nginx"
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${APP_PORT:-8082}:80"
+      - "${PUBLISH_ADDRESS:-127.0.0.1}:${APP_PORT:-8082}:80"
     volumes:
-      - phqscan_test_storage:/var/www/html/storage/app/public:ro
+      - storage:/var/www/html/storage/app/public:ro
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/up >/dev/null 2>&1 || exit 1"]
       interval: 30s
@@ -21,37 +21,38 @@ services:
       app:
         condition: service_healthy
     networks:
-      - phqscan_test_net
+      - app_net
+
   app:
     build:
       context: .
       dockerfile: Dockerfile
       target: app
-    image: phqscan-app:test
-    container_name: phqscan-test-app
+    image: "${IMAGE_PREFIX:-phqscan}-app:${DEPLOY_TAG:-test}"
+    container_name: "${STACK_NAME:-phqscan-test}-app"
     restart: unless-stopped
     environment:
       APP_NAME: "${APP_NAME:-PHQScan}"
       APP_ENV: "${APP_ENV:-production}"
       APP_DEBUG: "${APP_DEBUG:-false}"
-      APP_URL: "${APP_URL:-https://phqtest.riz.dpdns.org}"
+      APP_URL: "${APP_URL:?Set APP_URL in your deployment env file}"
       APP_TIMEZONE: "${APP_TIMEZONE:-Asia/Jakarta}"
       APP_LOCALE: "${APP_LOCALE:-id}"
       APP_FALLBACK_LOCALE: "${APP_FALLBACK_LOCALE:-en}"
-      APP_KEY: "${APP_KEY:-}"
+      APP_KEY: "${APP_KEY:?Set APP_KEY in your deployment env file}"
       LOG_CHANNEL: "${LOG_CHANNEL:-stderr}"
       LOG_LEVEL: "${LOG_LEVEL:-info}"
       DB_CONNECTION: mysql
       DB_HOST: db
       DB_PORT: 3306
-      DB_DATABASE: "${DOCKER_DB_DATABASE:-phqscan_test}"
-      DB_USERNAME: "${DOCKER_DB_USERNAME:-phqscan_test}"
-      DB_PASSWORD: "${DOCKER_DB_PASSWORD:-}"
-      ADMIN_SEED_PASSWORD: "${PHQSCAN_TEST_ADMIN_PASSWORD:-}"
+      DB_DATABASE: "${DOCKER_DB_DATABASE:?Set DOCKER_DB_DATABASE}"
+      DB_USERNAME: "${DOCKER_DB_USERNAME:?Set DOCKER_DB_USERNAME}"
+      DB_PASSWORD: "${DOCKER_DB_PASSWORD:?Set DOCKER_DB_PASSWORD}"
+      ADMIN_SEED_PASSWORD: "${ADMIN_SEED_PASSWORD:-${PHQSCAN_TEST_ADMIN_PASSWORD:-}}"
       SESSION_DRIVER: database
       SESSION_LIFETIME: "${SESSION_LIFETIME:-120}"
       SESSION_ENCRYPT: "${SESSION_ENCRYPT:-false}"
-      SESSION_SECURE_COOKIE: "${SESSION_SECURE_COOKIE:-true}"
+      SESSION_SECURE_COOKIE: "${SESSION_SECURE_COOKIE:-false}"
       SESSION_PATH: /
       SESSION_DOMAIN: "${SESSION_DOMAIN:-null}"
       BROADCAST_CONNECTION: log
@@ -61,7 +62,7 @@ services:
       AUTO_MIGRATE: "${AUTO_MIGRATE:-true}"
       AUTO_SEED: "${AUTO_SEED:-true}"
     volumes:
-      - phqscan_test_storage:/var/www/html/storage/app/public
+      - storage:/var/www/html/storage/app/public
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
       interval: 10s
@@ -72,19 +73,20 @@ services:
       db:
         condition: service_healthy
     networks:
-      - phqscan_test_net
+      - app_net
+
   db:
     image: docker.io/library/mysql:8.4
-    container_name: phqscan-test-db
+    container_name: "${STACK_NAME:-phqscan-test}-db"
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: "${DOCKER_DB_DATABASE:-phqscan_test}"
-      MYSQL_USER: "${DOCKER_DB_USERNAME:-phqscan_test}"
-      MYSQL_PASSWORD: "${DOCKER_DB_PASSWORD:-}"
-      MYSQL_ROOT_PASSWORD: "${DOCKER_DB_ROOT_PASSWORD:-}"
+      MYSQL_DATABASE: "${DOCKER_DB_DATABASE:?Set DOCKER_DB_DATABASE}"
+      MYSQL_USER: "${DOCKER_DB_USERNAME:?Set DOCKER_DB_USERNAME}"
+      MYSQL_PASSWORD: "${DOCKER_DB_PASSWORD:?Set DOCKER_DB_PASSWORD}"
+      MYSQL_ROOT_PASSWORD: "${DOCKER_DB_ROOT_PASSWORD:?Set DOCKER_DB_ROOT_PASSWORD}"
       TZ: Asia/Jakarta
     volumes:
-      - phqscan_test_mysql:/var/lib/mysql
+      - mysql_data:/var/lib/mysql
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 10s
@@ -92,13 +94,15 @@ services:
       retries: 10
       start_period: 30s
     networks:
-      - phqscan_test_net
+      - app_net
+
 volumes:
-  phqscan_test_mysql:
-    name: phqscan_test_mysql
-  phqscan_test_storage:
-    name: phqscan_test_storage
+  mysql_data:
+    name: "${MYSQL_VOLUME_NAME:-${STACK_NAME:-phqscan-test}_mysql}"
+  storage:
+    name: "${STORAGE_VOLUME_NAME:-${STACK_NAME:-phqscan-test}_storage}"
+
 networks:
-  phqscan_test_net:
-    name: phqscan_test_net
+  app_net:
+    name: "${NETWORK_NAME:-${STACK_NAME:-phqscan-test}_net}"
     driver: bridge

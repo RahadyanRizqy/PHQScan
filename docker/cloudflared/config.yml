@@ -1,3 +1,4 @@
+# Legacy credential-file mode. The token-based Compose overlay does not use this file.
 tunnel: e89b03b6-77e7-4522-935f-22da2c9132c2
 credentials-file: /etc/cloudflared/credentials.json
 protocol: http2

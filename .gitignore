@@ -35,4 +35,7 @@ Thumbs.db
 /storage/framework/views/**
 /docker/cloudflared/credentials.json
 /.env.staging
+/.env.test
+/.env.production
+!/.env.production.example
 /database/database.sqlite

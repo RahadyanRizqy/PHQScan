@@ -1,0 +1,4 @@
+# cloudflared token mode: configure the Cloudflare public hostname route
+# to http://nginx:80 in the tunnel dashboard.
+protocol: http2
+no-autoupdate: true
