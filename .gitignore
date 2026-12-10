@@ -33,3 +33,6 @@ Thumbs.db
 /storage/framework/sessions/**
 /storage/framework/testing/**
 /storage/framework/views/**
+/docker/cloudflared/credentials.json
+/.env.staging
+/database/database.sqlite

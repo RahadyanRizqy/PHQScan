@@ -13,7 +13,7 @@ class AdminSeeder extends Seeder
             ['email' => 'admin@pelitahati.sch.id'],
             [
                 'name' => 'Admin Pelita Hati',
-                'password' => 'password123',
+                'password' => env('ADMIN_SEED_PASSWORD', 'password123'),
             ]
         );
     }
