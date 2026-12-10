@@ -11,17 +11,6 @@
     data-initial-active="{{ ($queue && $queue->status->isActive()) ? '1' : '0' }}"
     class="max-w-xl mx-auto space-y-5"
 >
-    {{-- Informasi antrean dan sesi browser --}}
-    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm flex items-start gap-3 shadow-xs">
-        <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-        </svg>
-        <p class="leading-relaxed">
-            <strong class="font-bold">Perhatian:</strong>
-            Scan ulang dengan browser yang sama akan mempertahankan nomor antrean untuk kelas yang sudah pernah dipindai. Setiap kelas memiliki antrean sendiri; jika data browser dihapus, antrean lama tidak dapat dipulihkan dari perangkat ini.
-        </p>
-    </div>
-
     {{-- Notifikasi Sukses / Hangus Sebelumnya (Server-side maupun JS) --}}
     @if (session('scan_notice'))
         <div id="scan-success-banner" class="p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-sm font-medium">

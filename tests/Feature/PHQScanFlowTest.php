@@ -33,14 +33,14 @@ class PHQScanFlowTest extends TestCase
         $this->assertSame(0, Queue::count());
     }
 
-    public function test_public_portal_is_accessible_without_login_and_shows_required_warning(): void
+    public function test_public_portal_is_accessible_without_login_and_hides_queue_recovery_notice(): void
     {
         $this->seed(DatabaseSeeder::class);
 
         $response = $this->get(route('home'));
 
         $response->assertOk();
-        $response->assertSee('Scan ulang dengan browser yang sama akan mempertahankan nomor antrean untuk kelas yang sudah pernah dipindai.');
+        $response->assertDontSee('Scan ulang dengan browser yang sama akan mempertahankan nomor antrean');
         $response->assertDontSee('Parent:');
         $response->assertDontSee('Student:');
     }
