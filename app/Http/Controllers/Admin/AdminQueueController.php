@@ -8,6 +8,7 @@ use App\Models\Queue;
 use App\Models\SchoolClass;
 use App\Services\QueueService;
 use Database\Seeders\SchoolClassSeeder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -81,7 +82,7 @@ class AdminQueueController extends Controller
         ]);
     }
 
-    public function updateStatus(Request $request, Queue $queue): RedirectResponse
+    public function updateStatus(Request $request, Queue $queue): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'status' => ['required', Rule::enum(QueueStatus::class)],
@@ -90,23 +91,28 @@ class AdminQueueController extends Controller
         $newStatus = QueueStatus::from($validated['status']);
         $updated = $this->queueService->updateStatus($queue, $newStatus);
 
-        return back()->with(
-            'status',
-            "Status antrean #{$updated->formatted_number} (Kelas {$updated->schoolClass->class_name}) diubah menjadi {$newStatus->label()}."
-        );
+        $message = "Status antrean #{$updated->formatted_number} (Kelas {$updated->schoolClass->class_name}) diubah menjadi {$newStatus->label()}.";
+
+        return $request->expectsJson()
+            ? response()->json(['message' => $message])
+            : back()->with('status', $message);
     }
 
-    public function destroy(Queue $queue): RedirectResponse
+    public function destroy(Request $request, Queue $queue): RedirectResponse|JsonResponse
     {
         $queue->loadMissing('schoolClass');
         $label = "#{$queue->formatted_number} (Kelas {$queue->schoolClass->class_name})";
 
         $this->queueService->deleteQueue($queue);
 
-        return back()->with('status', "Antrean {$label} beserta file PNG berhasil dihapus.");
+        $message = "Antrean {$label} beserta file PNG berhasil dihapus.";
+
+        return $request->expectsJson()
+            ? response()->json(['message' => $message])
+            : back()->with('status', $message);
     }
 
-    public function reset(Request $request): RedirectResponse
+    public function reset(Request $request): RedirectResponse|JsonResponse
     {
         $classId = $request->integer('class_id') ?: null;
         $deleted = $this->queueService->resetQueues($classId);
@@ -114,19 +120,21 @@ class AdminQueueController extends Controller
         if ($classId) {
             $className = SchoolClass::whereKey($classId)->value('class_name') ?? (string) $classId;
 
-            return back()->with(
-                'status',
-                "Reset sesi berhasil: {$deleted} antrean pada Kelas {$className} dihapus. Nomor antrean berikutnya akan mulai kembali dari 01."
-            );
+            $message = "Reset sesi berhasil: {$deleted} antrean pada Kelas {$className} dihapus. Nomor antrean berikutnya akan mulai kembali dari 01.";
+
+            return $request->expectsJson()
+                ? response()->json(['message' => $message])
+                : back()->with('status', $message);
         }
 
-        return back()->with(
-            'status',
-            "Reset sesi harian berhasil: {$deleted} antrean pada seluruh kelas dihapus. Semua kelas siap mulai kembali dari 01."
-        );
+        $message = "Reset sesi harian berhasil: {$deleted} antrean pada seluruh kelas dihapus. Semua kelas siap mulai kembali dari 01.";
+
+        return $request->expectsJson()
+            ? response()->json(['message' => $message])
+            : back()->with('status', $message);
     }
 
-    public function resetSystem(): RedirectResponse
+    public function resetSystem(Request $request): RedirectResponse|JsonResponse
     {
         DB::transaction(function (): void {
             $this->queueService->resetQueues();
@@ -135,10 +143,11 @@ class AdminQueueController extends Controller
             app()->make(SchoolClassSeeder::class)->run();
         });
 
-        return redirect()->route('admin.dashboard')->with(
-            'status',
-            'Reset sistem selesai: semua antrean dan sesi scan dihapus, pengaturan layanan dikembalikan ke default, kelas dan kode QR dipulihkan ke data awal, dan akun admin tetap tersimpan.'
-        );
+        $message = 'Reset sistem selesai: semua antrean dan sesi scan dihapus, pengaturan layanan dikembalikan ke default, kelas dan kode QR dipulihkan ke data awal, dan akun admin tetap tersimpan.';
+
+        return $request->expectsJson()
+            ? response()->json(['message' => $message, 'redirect' => route('admin.dashboard')])
+            : redirect()->route('admin.dashboard')->with('status', $message);
     }
 
     public function image(Queue $queue): BinaryFileResponse

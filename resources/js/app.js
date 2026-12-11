@@ -1,4 +1,5 @@
 import { Html5Qrcode } from 'html5-qrcode';
+import './admin.js';
 
 const DEVICE_TOKEN_KEY = 'phqscan_device_token';
 const IDB_NAME = 'phqscan_storage';

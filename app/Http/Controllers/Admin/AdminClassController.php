@@ -6,6 +6,7 @@ use App\Enums\QueueStatus;
 use App\Http\Controllers\Controller;
 use App\Models\SchoolClass;
 use App\Services\QrCodeService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -35,7 +36,7 @@ class AdminClassController extends Controller
         return view('admin.classes.index', compact('classes'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'class_name' => ['required', 'string', 'max:50', 'unique:classes,class_name'],
@@ -58,10 +59,14 @@ class AdminClassController extends Controller
             'class_code' => $classCode,
         ]);
 
-        return back()->with('status', "Kelas {$className} berhasil ditambahkan dengan kode QR {$classCode}.");
+        $message = "Kelas {$className} berhasil ditambahkan dengan kode QR {$classCode}.";
+
+        return $request->expectsJson()
+            ? response()->json(['message' => $message])
+            : back()->with('status', $message);
     }
 
-    public function update(Request $request, SchoolClass $schoolClass): RedirectResponse
+    public function update(Request $request, SchoolClass $schoolClass): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'class_name' => ['required', 'string', 'max:50', Rule::unique('classes', 'class_name')->ignore($schoolClass->id)],
@@ -76,29 +81,43 @@ class AdminClassController extends Controller
             'class_code' => trim($validated['class_code']),
         ]);
 
-        return back()->with('status', "Kelas {$schoolClass->class_name} berhasil diperbarui.");
+        $message = "Kelas {$schoolClass->class_name} berhasil diperbarui.";
+
+        return $request->expectsJson()
+            ? response()->json(['message' => $message])
+            : back()->with('status', $message);
     }
 
-    public function regenerateCode(SchoolClass $schoolClass): RedirectResponse
+    public function regenerateCode(Request $request, SchoolClass $schoolClass): RedirectResponse|JsonResponse
     {
         $schoolClass->class_code = SchoolClass::generateUniqueCode($schoolClass->class_name);
         $schoolClass->save();
 
-        return back()->with('status', "Kode QR kelas {$schoolClass->class_name} berhasil digenerate ulang: {$schoolClass->class_code}");
+        $message = "Kode QR kelas {$schoolClass->class_name} berhasil digenerate ulang: {$schoolClass->class_code}";
+
+        return $request->expectsJson()
+            ? response()->json(['message' => $message])
+            : back()->with('status', $message);
     }
 
-    public function destroy(SchoolClass $schoolClass): RedirectResponse
+    public function destroy(Request $request, SchoolClass $schoolClass): RedirectResponse|JsonResponse
     {
         if ($schoolClass->queues()->exists()) {
-            return back()->withErrors([
-                'class' => "Kelas {$schoolClass->class_name} tidak dapat dihapus karena masih memiliki data antrean. Reset antrean kelas ini terlebih dahulu.",
-            ]);
+            $message = "Kelas {$schoolClass->class_name} tidak dapat dihapus karena masih memiliki data antrean. Reset antrean kelas ini terlebih dahulu.";
+
+            return $request->expectsJson()
+                ? response()->json(['message' => $message], 422)
+                : back()->withErrors(['class' => $message]);
         }
 
         $name = $schoolClass->class_name;
         $schoolClass->delete();
 
-        return back()->with('status', "Kelas {$name} berhasil dihapus.");
+        $message = "Kelas {$name} berhasil dihapus.";
+
+        return $request->expectsJson()
+            ? response()->json(['message' => $message])
+            : back()->with('status', $message);
     }
 
     public function qrDownload(SchoolClass $schoolClass): Response
