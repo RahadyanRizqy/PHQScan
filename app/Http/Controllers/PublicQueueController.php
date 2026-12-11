@@ -168,14 +168,8 @@ class PublicQueueController extends Controller
      *     formatted_number: string,
      *     queue_number: int,
      *     class_name: string,
-     *     status: string,
-     *     status_label: string,
-     *     status_badge_classes: string,
      *     is_active: bool,
      *     scanned_at_wib: string,
-     *     called_at_wib: ?string,
-     *     completed_at_wib: ?string,
-     *     forfeited_at_wib: ?string,
      *     short_device_token: string,
      *     ticket_image_url: string,
      *     download_url: string
@@ -194,20 +188,8 @@ class PublicQueueController extends Controller
             'formatted_number' => $queue->formatted_number,
             'queue_number' => $queue->queue_number,
             'class_name' => $queue->schoolClass->class_name,
-            'status' => $status->value,
-            'status_label' => $status->label(),
-            'status_badge_classes' => $status->badgeClasses(),
             'is_active' => $status->isActive(),
             'scanned_at_wib' => ($queue->scanned_at?->timezone('Asia/Jakarta')->format('d M Y, H:i') ?? '-').' WIB',
-            'called_at_wib' => $queue->called_at
-                ? $queue->called_at->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB'
-                : null,
-            'completed_at_wib' => $queue->completed_at
-                ? $queue->completed_at->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB'
-                : null,
-            'forfeited_at_wib' => $queue->forfeited_at
-                ? $queue->forfeited_at->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB'
-                : null,
             'short_device_token' => $queue->shortDeviceToken(),
             'ticket_image_url' => route('queue.image', [
                 'queue_id' => $queue->id,

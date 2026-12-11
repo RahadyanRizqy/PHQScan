@@ -63,22 +63,11 @@
                     CLASS &ndash; {{ $queue?->schoolClass?->class_name ?? '-' }}
                 </div>
 
-                <div class="mt-8 pt-5 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-800">
-                    <div class="flex items-center gap-2">
-                        <span class="font-semibold text-slate-500">Status:</span>
-                        <span
-                            id="card-status-badge"
-                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $queue ? $queue->status->badgeClasses() : 'bg-slate-100 text-slate-700 border-slate-200' }}"
-                        >
-                            {{ $queue?->status?->label() ?? '-' }}
-                        </span>
-                    </div>
-                    <div class="text-xs sm:text-sm text-slate-600">
+                    <div class="mt-8 pt-5 border-t border-slate-200 text-xs sm:text-sm text-slate-600">
                         <span class="font-semibold text-slate-500">Waktu Scan:</span>
                         <span id="card-scanned-at">
                             {{ $queue?->scanned_at?->timezone('Asia/Jakarta')->format('d M Y, H:i') ?? '-' }} WIB
                         </span>
-                    </div>
                 </div>
             </div>
         </div>

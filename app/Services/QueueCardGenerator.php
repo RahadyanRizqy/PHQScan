@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\QueueStatus;
 use App\Models\Queue;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -32,21 +31,6 @@ class QueueCardGenerator
         $slate700 = imagecolorallocate($image, 51, 65, 85);       // #334155
         $slate500 = imagecolorallocate($image, 100, 116, 139);    // #64748B
         $accentBlue = imagecolorallocate($image, 37, 99, 235);    // #2563EB
-        $amber700 = imagecolorallocate($image, 180, 83, 9);       // #B45309
-        $emerald700 = imagecolorallocate($image, 4, 120, 87);     // #047857
-        $rose700 = imagecolorallocate($image, 190, 18, 60);        // #BE123C
-
-        $statusEnum = $queue->status instanceof QueueStatus
-            ? $queue->status
-            : QueueStatus::from((string) $queue->status);
-
-        $statusColor = match ($statusEnum) {
-            QueueStatus::Waiting => $amber700,
-            QueueStatus::Called => $accentBlue,
-            QueueStatus::Completed => $emerald700,
-            QueueStatus::Forfeited => $rose700,
-        };
-
         // Outer background
         imagefilledrectangle($image, 0, 0, $width, $height, $bgOuter);
 
@@ -69,7 +53,6 @@ class QueueCardGenerator
         $headerText = 'Queue Card';
         $numberText = $queue->formatted_number;
         $classText = 'CLASS – '.($queue->schoolClass->class_name ?? '-');
-        $statusText = 'Status: '.$statusEnum->label();
         $timeText = ($queue->scanned_at?->timezone('Asia/Jakarta')->format('d M Y, H:i') ?? now('Asia/Jakarta')->format('d M Y, H:i')).' WIB';
 
         if ($fontBold && $fontRegular) {
@@ -90,18 +73,12 @@ class QueueCardGenerator
             imageline($image, $pad + 44, 494, $width - $pad - 44, 494, $borderLight);
             imageline($image, $pad + 44, 495, $width - $pad - 44, 495, $borderLight);
 
-            // 4. Bottom row: Status (left) & Timestamp (right)
-            $maxHalfWidth = (int) (($width - ($pad + 44) * 2 - 36) / 2);
-            $footerFontSize = $this->fitFontSize($fontBold, 22, 13, $statusText, $timeText, $maxHalfWidth);
-
-            $leftX = $pad + 44;
-            $footerY = 560;
-            imagettftext($image, $footerFontSize, 0, $leftX, $footerY, $statusColor, $fontBold, $statusText);
-
-            $timeBox = imagettfbbox($footerFontSize, 0, $fontRegular, $timeText);
+            // 4. Bottom row: Timestamp
+            $timeFontSize = $this->fitFontSize($fontRegular, 22, 13, $timeText, '', $width - ($pad + 44) * 2);
+            $timeBox = imagettfbbox($timeFontSize, 0, $fontRegular, $timeText);
             $timeWidth = abs($timeBox[2] - $timeBox[0]);
-            $rightX = $width - $pad - 44 - $timeWidth;
-            imagettftext($image, $footerFontSize, 0, max($leftX + $maxHalfWidth + 16, $rightX), $footerY, $slate900, $fontRegular, $timeText);
+            $timeX = (int) round(($width - $timeWidth) / 2);
+            imagettftext($image, $timeFontSize, 0, $timeX, 560, $slate900, $fontRegular, $timeText);
         } else {
             // Fallback using GD built-in fonts if system TTF is unavailable
             $this->drawCenteredBuiltin($image, 4, $width, 64, $accentBlue, $schoolText);
@@ -109,9 +86,8 @@ class QueueCardGenerator
             $this->drawCenteredBuiltin($image, 5, $width, 260, $slate900, $numberText);
             $this->drawCenteredBuiltin($image, 5, $width, 350, $slate700, 'CLASS - '.($queue->schoolClass->class_name ?? '-'));
             imageline($image, $pad + 44, 488, $width - $pad - 44, 488, $borderLight);
-            imagestring($image, 5, $pad + 44, 535, $statusText, $statusColor);
             $timeWidth = strlen($timeText) * imagefontwidth(5);
-            imagestring($image, 5, $width - $pad - 44 - $timeWidth, 535, $timeText, $slate900);
+            imagestring($image, 5, (int) round(($width - $timeWidth) / 2), 535, $timeText, $slate900);
         }
 
         ob_start();

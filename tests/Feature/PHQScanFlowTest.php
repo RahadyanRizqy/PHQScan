@@ -90,9 +90,12 @@ class PHQScanFlowTest extends TestCase
                 'queue' => [
                     'formatted_number' => '01',
                     'class_name' => '2A',
-                    'status' => 'waiting',
                 ],
-            ]);
+            ])
+            ->assertJsonMissingPath('queue.status')
+            ->assertJsonMissingPath('queue.status_label')
+            ->assertJsonMissingPath('queue.status_badge_classes')
+            ->assertDontSee('Status:');
 
         $queueA = Queue::where('device_token', $deviceA)->firstOrFail();
         $this->assertNotNull($queueA->ticket_image_path);
@@ -122,7 +125,9 @@ class PHQScanFlowTest extends TestCase
             ->assertJsonPath('ok', true)
             ->assertJsonPath('queue.formatted_number', '01')
             ->assertJsonPath('queue.class_name', '2A')
-            ->assertJsonPath('queue.status', 'waiting');
+            ->assertJsonMissingPath('queue.status')
+            ->assertJsonMissingPath('queue.status_label')
+            ->assertJsonMissingPath('queue.status_badge_classes');
 
         // Cek stream & download PNG Queue Card valid
         $this->get(route('queue.image', ['device_token' => $deviceA]))

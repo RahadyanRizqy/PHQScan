@@ -196,7 +196,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const queueCardSection = document.getElementById('queue-card-section');
     const cardQueueNumber = document.getElementById('card-queue-number');
     const cardClassLabel = document.getElementById('card-class-label');
-    const cardStatusBadge = document.getElementById('card-status-badge');
     const cardScannedAt = document.getElementById('card-scanned-at');
     const btnDownloadTicket = document.getElementById('btn-download-ticket');
     const cardTicketPreview = document.getElementById('card-ticket-preview');
@@ -303,10 +302,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (cardClassLabel) {
             cardClassLabel.textContent = `CLASS – ${queue.class_name}`;
         }
-        if (cardStatusBadge) {
-            cardStatusBadge.textContent = queue.status_label;
-            cardStatusBadge.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${queue.status_badge_classes}`;
-        }
         if (cardScannedAt) {
             cardScannedAt.textContent = queue.scanned_at_wib;
         }
@@ -369,7 +364,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (showFeedback) {
                     showSuccess(
                         data.queue
-                            ? `Status terbaru: #${data.queue.formatted_number} (Kelas ${data.queue.class_name}) — ${data.queue.status_label}.`
+                            ? `Data antrean #${data.queue.formatted_number} (Kelas ${data.queue.class_name}) berhasil diperbarui.`
                             : 'Belum ada antrean aktif pada perangkat ini.',
                         false,
                     );
