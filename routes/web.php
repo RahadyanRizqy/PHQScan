@@ -52,6 +52,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/queues', [AdminQueueController::class, 'index'])->name('queues.index');
         Route::patch('/queues/{queue}/status', [AdminQueueController::class, 'updateStatus'])->name('queues.status');
         Route::delete('/queues/reset', [AdminQueueController::class, 'reset'])->name('queues.reset');
+        Route::delete('/system/reset', [AdminQueueController::class, 'resetSystem'])->name('system.reset');
         Route::delete('/queues/{queue}', [AdminQueueController::class, 'destroy'])->name('queues.destroy');
         Route::get('/queues/{queue}/image', [AdminQueueController::class, 'image'])->name('queues.image');
         Route::get('/queues/{queue}/download', [AdminQueueController::class, 'download'])->name('queues.download');

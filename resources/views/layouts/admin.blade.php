@@ -41,6 +41,13 @@
                 <span class="hidden sm:inline text-slate-300 text-xs">
                     {{ Auth::guard('admin')->user()->email }}
                 </span>
+                <form method="POST" action="{{ route('admin.system.reset') }}" onsubmit="return confirm('PERINGATAN: Reset seluruh data sistem akan menghapus semua antrean, kelas, kode QR, dan pengaturan layanan. Akun admin tidak dihapus. Tindakan ini tidak dapat dibatalkan. Lanjutkan?')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white text-xs font-semibold cursor-pointer transition">
+                        Reset Sistem
+                    </button>
+                </form>
                 <form method="POST" action="{{ route('admin.logout') }}">
                     @csrf
                     <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer transition">

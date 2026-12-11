@@ -7,8 +7,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Queue;
 use App\Models\SchoolClass;
 use App\Services\QueueService;
+use Database\Seeders\SchoolClassSeeder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -121,6 +123,21 @@ class AdminQueueController extends Controller
         return back()->with(
             'status',
             "Reset sesi harian berhasil: {$deleted} antrean pada seluruh kelas dihapus. Semua kelas siap mulai kembali dari 01."
+        );
+    }
+
+    public function resetSystem(): RedirectResponse
+    {
+        DB::transaction(function (): void {
+            $this->queueService->resetQueues();
+            DB::table('classes')->delete();
+            DB::table('app_settings')->delete();
+            app()->make(SchoolClassSeeder::class)->run();
+        });
+
+        return redirect()->route('admin.dashboard')->with(
+            'status',
+            'Reset sistem selesai: semua antrean dan sesi scan dihapus, pengaturan layanan dikembalikan ke default, kelas dan kode QR dipulihkan ke data awal, dan akun admin tetap tersimpan.'
         );
     }
 

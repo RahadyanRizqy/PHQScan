@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\QueueStatus;
 use App\Models\Admin;
+use App\Models\AppSetting;
 use App\Models\Queue;
 use App\Models\SchoolClass;
 use Database\Seeders\DatabaseSeeder;
@@ -111,6 +112,31 @@ class AdminPanelAndServiceTest extends TestCase
         $this->delete(route('admin.queues.reset'))
             ->assertRedirect();
         $this->assertSame(0, Queue::count());
+    }
+
+    public function test_admin_can_reset_all_system_data_without_deleting_admin_account(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $admin = Admin::where('email', 'admin@pelitahati.sch.id')->firstOrFail();
+        $schoolClass = SchoolClass::where('class_name', '2A')->firstOrFail();
+        $originalClassCode = $schoolClass->class_code;
+
+        $this->actingAs($admin, 'admin');
+        $this->postJson(route('queue.scan'), [
+            'class_code' => $originalClassCode,
+            'device_token' => (string) Str::uuid(),
+        ])->assertOk();
+        AppSetting::updateOrCreate(['key' => 'service_enabled'], ['value' => '0']);
+
+        $this->delete(route('admin.system.reset'))
+            ->assertRedirect(route('admin.dashboard'));
+
+        $this->assertSame(0, Queue::count());
+        $this->assertSame(14, SchoolClass::count());
+        $this->assertSame($originalClassCode, SchoolClass::where('class_name', '2A')->value('class_code'));
+        $this->assertSame(0, AppSetting::count());
+        $this->assertDatabaseHas('admins', ['id' => $admin->id, 'email' => $admin->email]);
+        $this->assertSame(1, Admin::count());
     }
 
     public function test_admin_can_toggle_service_off_and_on(): void
